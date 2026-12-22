@@ -1,83 +1,34 @@
-# 🏗 Scaffold-ETH 2
+# Выбор тем курсовых работ
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+Студент выбирает одну свободную тему или освобождает свою. Контракт проверяет ограничения по адресу кошелька. Один человек может использовать несколько адресов.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+## Локальный запуск
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+Нужны Git, Node.js от 22.13 и Yarn. В репозитории закреплён Yarn 4.18.1.
 
-⚙️ Built using NextJS, RainbowKit, Hardhat, Wagmi, Viem, and Typescript.
-
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
-
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
-
-## Requirements
-
-Before you begin, you need to install the following tools:
-
-- [Node (>= v22.13.0)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
-
-## Quickstart
-
-To get started with Scaffold-ETH 2, follow the steps below:
-
-1. Install dependencies if it was skipped in CLI:
-
-```
-cd my-dapp-example
-yarn install
+```powershell
+git clone --branch dev https://github.com/dmeteo/coursework-topics-dapp.git
+Set-Location coursework-topics-dapp
+yarn install --immutable
 ```
 
-2. Run a local network in the first terminal:
+Запускайте команды по порядку из корня проекта в отдельных терминалах.
 
-```
-yarn chain
-```
+1. `yarn chain` запускает локальную сеть. Оставьте процесс работающим.
+2. `yarn deploy` разворачивает CourseworkTopics и обновляет адрес и ABI в packages/nextjs/contracts/deployedContracts.ts. Повторяйте после перезапуска сети.
+3. `yarn start` запускает [каталог](http://localhost:3000). Оставьте процесс работающим.
 
-This command starts a local Ethereum network using Hardhat. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/hardhat/hardhat.config.ts`.
+У каждого тестировщика своя локальная сеть. Для проверки двух пользователей переключайте адреса в одной сети. При перезапуске узла состояние сбрасывается.
 
-3. On a second terminal, deploy the test contract:
+## Проверка
 
-```
-yarn deploy
-```
+- [Темы](http://localhost:3000/) доступны без кошелька. Проверьте поиск и фильтры.
+- Для [Моей темы](http://localhost:3000/my-topic) используйте отдельный тестовый профиль MetaMask. Параметры Hardhat — RPC `http://127.0.0.1:8545`, ID `31337`, валюта ETH. Используйте только тестовые аккаунты локального узла с тестовыми ETH. Никогда не используйте их для настоящих средств и не публикуйте ключи.
+- Выберите тему, отмените подпись и проверьте, что тема свободна. Подтвердите повторную попытку. Переключитесь на второй адрес и проверьте, что тема занята. Вернитесь к первому адресу, освободите тему и выберите её со второго адреса.
+- [Debug Contracts](http://localhost:3000/debug) позволяет вызывать методы напрямую. ID начинаются с 1. Метод getMyTopic возвращает 0 при отсутствии выбора.
+- `yarn hardhat:test` запускает автотесты в отдельной сети. Базовый тест проверяет начальное состояние каталога. Сценарии для расширения покрытия — выбор, событие TopicSelected, занятая тема, повторный выбор, освобождение с TopicReleased и повторным занятием, неверный ID.
+- `yarn hardhat:check-types` и `yarn next:check-types` проверяют типы.
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/hardhat/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/hardhat/deploy` to deploy the contract to the network. You can also customize the deploy script.
+Контракт находится в `packages/hardhat/contracts/CourseworkTopics.sol`, названия тем — в `packages/hardhat/deploy/00_deploy_coursework_topics.ts`, тесты — в `packages/hardhat/test`, страницы — в `packages/nextjs/app`.
 
-4. On a third terminal, start your NextJS app:
-
-```
-yarn start
-```
-
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
-
-Run smart contract test with `yarn hardhat:test`
-
-- Edit your smart contracts in `packages/hardhat/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/hardhat/deploy`
-
-
-## Documentation
-
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
-
-To know more about its features, check out our [website](https://scaffoldeth.io).
-
-## Contributing to Scaffold-ETH 2
-
-We welcome contributions to Scaffold-ETH 2!
-
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+Проект создан на основе [Scaffold-ETH 2](https://scaffoldeth.io/).

@@ -1,75 +1,113 @@
-
 "use client";
-
-import { useAccount } from "wagmi";
-import { Address } from "@scaffold-ui/components";
+import { useState } from "react";
 import Link from "next/link";
-import { BugAntIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { zeroAddress } from "viem";
+import { useAccount } from "wagmi";
+import {
+  AcademicCapIcon,
+  ArrowRightIcon,
+  BeakerIcon,
+  BookOpenIcon,
+  HandRaisedIcon,
+  HeartIcon,
+  MagnifyingGlassIcon,
+  TruckIcon,
+} from "@heroicons/react/24/outline";
+import { LoadNotice, useTopics } from "~~/components/Topics";
 
-
-const Home = () => {
-  const { address: connectedAddress } = useAccount();
-  const { targetNetwork } = useTargetNetwork();
-
+const icons = [AcademicCapIcon, BookOpenIcon, BeakerIcon, HandRaisedIcon, TruckIcon, HeartIcon];
+export default function Catalog() {
+  const { address } = useAccount();
+  const catalog = useTopics();
+  const topics = catalog.data ?? [];
+  const [filter, setFilter] = useState(0);
+  const [search, setSearch] = useState("");
+  const free = topics.filter(t => t.owner === zeroAddress);
+  const mine = topics.find(t => t.owner.toLowerCase() === address?.toLowerCase());
+  const shown = topics.filter(
+    t =>
+      (!filter || (filter === 1) === (t.owner === zeroAddress)) &&
+      t.title.toLowerCase().includes(search.trim().toLowerCase()),
+  );
   return (
-    <div className="flex items-center flex-col grow pt-10">
-      <div className="px-5">
-        <h1 className="text-center">
-          <span className="block text-2xl mb-2">Welcome to</span>
-          <span className="block text-4xl font-bold">Scaffold-ETH 2</span>
-          
-        </h1>
-        <div className="flex justify-center items-center space-x-2 flex-col">
-          <p className="my-2 font-medium">Connected Address:</p>
-          <Address address={connectedAddress} chain={targetNetwork} />
+    <div className="wrap content">
+      <section className="banner">
+        <h1>Темы курсовых работ</h1>
+        <p>Выберите одну тему и закрепите её за своим кошельком.</p>
+        <strong>{catalog.data ? "Свободно " + free.length + " из " + topics.length : "Каталог тем"}</strong>
+      </section>
+      <div className="toolbar">
+        <div className="filters">
+          {["Все", "Свободные", "Занятые"].map((item, i) => (
+            <button key={item} aria-pressed={i === filter} onClick={() => setFilter(i)}>
+              {item}
+            </button>
+          ))}
         </div>
-        
-<p className="text-center text-lg">
-  Get started by editing{" "}
-  <code className="italic bg-base-300 text-base font-bold max-w-full break-words break-all inline-block">
-    packages/nextjs/app/page.tsx
-  </code>
-</p>
-<p className="text-center text-lg">
-  Edit your smart contract{" "}
-  <code className="italic bg-base-300 text-base font-bold max-w-full break-words break-all inline-block">
-    YourContract.sol
-  </code>{" "}
-  in{" "}
-  <code className="italic bg-base-300 text-base font-bold max-w-full break-words break-all inline-block">
-    packages/hardhat/contracts
-  </code>
-</p>
-
+        <label className="search">
+          <MagnifyingGlassIcon />
+          <input
+            type="search"
+            aria-label="Поиск по названию"
+            placeholder="Поиск по названию"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </label>
       </div>
-
-      <div className="grow bg-base-300 w-full mt-16 px-8 py-12">
-        <div className="flex justify-center items-center gap-12 flex-col md:flex-row">
-          <div className="flex flex-col bg-base-100 border border-base-300 px-10 py-10 text-center items-center max-w-xs">
-            <BugAntIcon className="h-8 w-8" />
-            <p>
-              Tinker with your smart contract using the{" "}
-              <Link href="/debug" className="link">
-                Debug Contracts
-              </Link>{" "}
-              tab.
-            </p>
-          </div>
-          <div className="flex flex-col bg-base-100 border border-base-300 px-10 py-10 text-center items-center max-w-xs">
-            <MagnifyingGlassIcon className="h-8 w-8" />
-            <p>
-              Explore your local transactions with the{" "}
-              <Link href="/blockexplorer" className="link">
-                Block Explorer
-              </Link>{" "}
-              tab.
-            </p>
-          </div>
+      {catalog.isError || !catalog.data ? (
+        <LoadNotice failed={catalog.isError} retry={catalog.refetch} />
+      ) : shown.length === 0 ? (
+        <div className="panel">
+          Тем по этим условиям нет.{" "}
+          <button
+            className="textlink"
+            onClick={() => {
+              setFilter(0);
+              setSearch("");
+            }}
+          >
+            Сбросить фильтры
+          </button>
         </div>
-      </div>
+      ) : (
+        <div className="cards">
+          {shown.map(t => {
+            const id = Number(t.id),
+              available = t.owner === zeroAddress,
+              own = t.id === mine?.id;
+            const Icon = icons[(id - 1) % icons.length];
+            return (
+              <article className="tile" key={id}>
+                <div className="row">
+                  <span className={"symbol s" + (id % 6)}>
+                    <Icon />
+                  </span>
+                  <span className={"badgeTopic " + (available ? "free" : "")}>
+                    {own ? "Моя тема" : available ? "Свободна" : "Занята"}
+                  </span>
+                </div>
+                <small>ТЕМА № {String(id).padStart(2, "0")}</small>
+                <h2>{t.title}</h2>
+                <div className="bottom">
+                  {own || (available && !mine) ? (
+                    <Link className="row textlink" href={own ? "/my-topic" : "/my-topic?id=" + id}>
+                      {own ? "Открыть мою тему" : "Выбрать тему"}
+                      <ArrowRightIcon />
+                    </Link>
+                  ) : available ? (
+                    <Link href="/my-topic">Сначала освободите свою тему</Link>
+                  ) : (
+                    <span title={t.owner}>
+                      Кошелёк {t.owner.slice(0, 6)}…{t.owner.slice(-4)}
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
-};
-
-export default Home;
+}
