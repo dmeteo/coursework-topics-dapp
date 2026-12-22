@@ -19,6 +19,7 @@ const showBurnerWallet =
   burnerWalletMode !== "disabled" && (burnerWalletMode === "allNetworks" || hasOnlyLocalTargetNetworks);
 
 const wallets = [
+  ...(showBurnerWallet ? [rainbowkitBurnerWallet] : []),
   metaMaskWallet,
   walletConnectWallet,
   ledgerWallet,
@@ -26,7 +27,6 @@ const wallets = [
   rainbowWallet,
   phantomWallet,
   safeWallet,
-  ...(showBurnerWallet ? [rainbowkitBurnerWallet] : []),
 ];
 
 /**
@@ -36,7 +36,7 @@ export const wagmiConnectors = () => {
   return connectorsForWallets(
     [
       {
-        groupName: "Supported Wallets",
+        groupName: "Доступные кошельки",
         wallets,
       },
     ],

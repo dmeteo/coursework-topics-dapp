@@ -6,6 +6,7 @@ import { type Address, zeroAddress } from "viem";
 import { useAccount, usePublicClient, useReadContract, useSwitchChain, useWriteContract } from "wagmi";
 import { WalletButton } from "~~/components/Header";
 import { LoadNotice, contract, useTopics } from "~~/components/Topics";
+import { FaucetButton } from "~~/components/scaffold-eth/FaucetButton";
 
 export default function MyTopic() {
   return (
@@ -28,7 +29,7 @@ function TopicPage() {
   );
 }
 function Selection({ address, initial }: { address?: Address; initial: string }) {
-  const { chainId } = useAccount();
+  const { chainId, connector } = useAccount();
   const { switchChain, isPending: switching, isError: switchFailed } = useSwitchChain();
   const catalog = useTopics();
   const mine = useReadContract({
@@ -98,6 +99,15 @@ function Selection({ address, initial }: { address?: Address; initial: string })
     );
   return (
     <section className="panel">
+      {address && chainId === contract.chainId && (
+        <div>
+          <p>
+            {connector?.name} · {address.slice(0, 6)}…{address.slice(-4)}
+            {connector?.id === "burnerWallet" && " · Тестовый кошелёк без подтверждения подписи"}
+          </p>
+          <FaucetButton />
+        </div>
+      )}
       {own ? (
         <>
           <small>Ваша тема № {String(own.id)}</small>
@@ -128,7 +138,7 @@ function Selection({ address, initial }: { address?: Address; initial: string })
           <p>
             {address
               ? "Можно выбрать только одну тему."
-              : "Подключите MetaMask, чтобы проверить свой выбор или закрепить тему."}
+              : "Выберите MetaMask для подписания транзакций или Burner Wallet для локальной проверки без пароля."}
           </p>
         </>
       )}

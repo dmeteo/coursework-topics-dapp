@@ -5,7 +5,6 @@ import { useWatchBalance } from "@scaffold-ui/hooks";
 import { createWalletClient, http, parseEther } from "viem";
 import { hardhat } from "viem/chains";
 import { useAccount } from "wagmi";
-import { BanknotesIcon } from "@heroicons/react/24/outline";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 
 // Number of ETH faucet sends to an address
@@ -50,29 +49,10 @@ export const FaucetButton = () => {
     return null;
   }
 
-  const isBalanceZero = balance && balance.value === 0n;
-
+  if (balance && balance.value > 0n) return null;
   return (
-    <div
-      className={
-        !isBalanceZero
-          ? "ml-1"
-          : "ml-1 tooltip tooltip-bottom tooltip-primary tooltip-open font-bold before:left-auto before:right-0 before:transform-none before:translate-none before:content-[attr(data-tip)]"
-      }
-      data-tip="Grab funds from faucet"
-    >
-      <button
-        className="btn btn-secondary btn-sm px-2"
-        aria-label="Grab funds from faucet"
-        onClick={sendETH}
-        disabled={loading}
-      >
-        {!loading ? (
-          <BanknotesIcon className="h-4 w-4" />
-        ) : (
-          <span className="loading loading-spinner loading-xs"></span>
-        )}
-      </button>
-    </div>
+    <button className="textlink mb-4" type="button" onClick={sendETH} disabled={loading}>
+      {loading ? "Пополнение…" : "Получить 1 тестовый ETH"}
+    </button>
   );
 };
