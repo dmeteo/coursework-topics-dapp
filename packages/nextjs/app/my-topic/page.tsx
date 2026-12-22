@@ -20,7 +20,7 @@ function TopicPage() {
   return (
     <div className="wrap content personal">
       <Link className="textlink" href="/">
-        ← Все темы
+        Все темы
       </Link>
       <h1>Моя тема</h1>
       <Selection key={address + ":" + params.get("id")} address={address} initial={params.get("id") ?? ""} />
@@ -100,7 +100,7 @@ function Selection({ address, initial }: { address?: Address; initial: string })
     <section className="panel">
       {own ? (
         <>
-          <small>ВАША ТЕМА № {String(own.id)}</small>
+          <small>Ваша тема № {String(own.id)}</small>
           <h2>{own.title}</h2>
           <p>После отказа тему сможет занять другой студент.</p>
         </>
@@ -127,7 +127,7 @@ function Selection({ address, initial }: { address?: Address; initial: string })
           {selected && <h2>{selected.title}</h2>}
           <p>
             {address
-              ? "За одним кошельком можно закрепить только одну тему."
+              ? "Можно выбрать только одну тему."
               : "Подключите MetaMask, чтобы проверить свой выбор или закрепить тему."}
           </p>
         </>
