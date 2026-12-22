@@ -7,7 +7,7 @@
 Нужны Git, Node.js от 22.13 и Yarn. В репозитории закреплён Yarn 4.18.1.
 
 ```powershell
-git clone --branch dev https://github.com/dmeteo/coursework-topics-dapp.git
+git clone --branch main https://github.com/dmeteo/coursework-topics-dapp.git
 Set-Location coursework-topics-dapp
 yarn install --immutable
 ```
@@ -29,6 +29,15 @@ yarn install --immutable
 - `yarn hardhat:test` запускает автотесты в отдельной сети. Базовый тест проверяет начальное состояние каталога. Ещё шесть тестов проверяют следующие сценарии — выбор, событие TopicSelected, занятая тема, повторный выбор, освобождение с TopicReleased и повторным занятием, неверный ID.
 - `yarn hardhat:check-types` и `yarn next:check-types` проверяют типы.
 
-Контракт находится в `packages/hardhat/contracts/CourseworkTopics.sol`, названия тем — в `packages/hardhat/deploy/00_deploy_coursework_topics.ts`, тесты — в `packages/hardhat/test`, страницы — в `packages/nextjs/app`.
+## Основные файлы
+
+- [Смарт-контракт](packages/hardhat/contracts/CourseworkTopics.sol)
+- [Развёртывание и начальный список тем](packages/hardhat/deploy/00_deploy_coursework_topics.ts)
+- [Семь автотестов](packages/hardhat/test/CourseworkTopics.ts)
+- [Каталог тем](packages/nextjs/app/page.tsx)
+- [Выбор и освобождение темы](packages/nextjs/app/my-topic/page.tsx)
+- [Чтение каталога](packages/nextjs/components/Topics.tsx)
+- [Адрес и ABI контракта](packages/nextjs/contracts/deployedContracts.ts)
+- [Подключение кошельков](packages/nextjs/services/web3/wagmiConnectors.tsx)
 
 Проект создан на основе [Scaffold-ETH 2](https://scaffoldeth.io/).
